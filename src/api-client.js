@@ -1,4 +1,7 @@
 import axios from 'axios';
+import { randomUUID } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 
 class CanvaApiClient {
   constructor() {
@@ -46,8 +49,29 @@ class CanvaApiClient {
     return this.makeRequest('GET', `/designs?${params}`);
   }
 
-  async getAsset(assetId) {
-    return this.makeRequest('GET', `/assets/${encodeURIComponent(assetId)}`);
+  async getAsset(assetId, savePreview = false) {
+    const result = await this.makeRequest('GET', `/assets/${encodeURIComponent(assetId)}`);
+    if (!savePreview) return result;
+
+    const workspace = process.env.TOOLBENCH_WORKSPACE;
+    if (!workspace) throw new Error('Saving previews requires TOOLBENCH_WORKSPACE.');
+    const url = result.asset?.thumbnail?.url;
+    if (!url) throw new Error('This asset has no preview. Request metadata without savePreview.');
+
+    // The signed thumbnail URL does not need the Canva API bearer token.
+    const { data } = await axios.get(url, {
+      headers: { Accept: 'image/jpeg, image/png' },
+      responseType: 'arraybuffer',
+      timeout: 30000
+    });
+    let extension;
+    if (data.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) extension = 'jpg';
+    else if (data.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))) extension = 'png';
+    else throw new Error('Expected a JPEG or PNG thumbnail from Canva.');
+
+    const previewPath = resolve(workspace, `canva-preview-${randomUUID()}.${extension}`);
+    await writeFile(previewPath, data, { flag: 'wx' });
+    return { ...result, preview_path: previewPath };
   }
 
   async listAssets(folderId, limit = 50, startAfter = null) {

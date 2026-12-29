@@ -36,8 +36,8 @@ registerTool(
 
 registerTool(
   'get_asset', 'Get asset metadata and any thumbnail. This endpoint does not provide an original-media download URL.',
-  { assetId: schemas.assetId },
-  ({ assetId }) => canvaApiClient.getAsset(assetId)
+  { assetId: schemas.assetId, savePreview: schemas.savePreview },
+  ({ assetId, savePreview }) => canvaApiClient.getAsset(assetId, savePreview)
 );
 
 registerTool(

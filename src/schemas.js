@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const schemas = {
   designId: z.string().describe('The Canva design ID'),
   assetId: z.string().describe('The Canva asset ID'),
+  savePreview: z.boolean().optional().describe('Save the current thumbnail to the workspace and return its absolute preview_path for use by other tools.'),
   folderId: z.string().describe('The Canva folder ID; only images directly in this folder are listed'),
   jobId: z.string().describe('The ID returned by upload_image in job.id'),
   limit: z.number().int().min(1).max(100).default(50).describe('Number of items to return (1-100)'),

@@ -44,7 +44,7 @@ This will open a web interface where you can:
 - `list_designs` - List designs with optional pagination
 
 ### Asset Management
-- `get_asset` - Get metadata and thumbnail information for a specific asset
+- `get_asset` - Get metadata and thumbnail information for a specific asset. Set `savePreview` to `true` to save the current JPEG or PNG thumbnail in the directory set by `TOOLBENCH_WORKSPACE`. The response includes the absolute `preview_path` for use by other tools.
 - `list_assets` - List images directly in a specified `folderId`, with optional pagination
 - `upload_image` - Start an image upload job from a public URL (requires `url` and `title`; preview API)
 - `get_upload_job` - Check an upload job by `jobId` and retrieve its asset on success
